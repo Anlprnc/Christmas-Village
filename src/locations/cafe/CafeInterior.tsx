@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import * as THREE from 'three'
 import { Builder, C, type V3 } from '../../scene/architecture/kit'
 import { PartsBatches } from '../../scene/architecture/PartsBatches'
@@ -10,6 +11,7 @@ import { CandleFlame, Fire, Steam } from '../shared/Fire'
 import { WindowView } from '../shared/WindowView'
 import { Hotspot } from '../shared/Hotspot'
 import { rng } from '../../utils/random'
+import { useVillage } from '../../store/useVillage'
 
 const W = 12
 const D = 9
@@ -24,6 +26,117 @@ export const CAFE_SPOTS = {
   menu: [5.7, 3.3, -0.9] as [number, number, number],
   gramophone: [GRAMOPHONE[0], 1.2, GRAMOPHONE[2]] as [number, number, number],
   note: [-2.6, 0.85, -1.0] as [number, number, number],
+}
+
+/* ------------------------------------------------------------------ */
+/* Seats you can take                                                   */
+/* ------------------------------------------------------------------ */
+
+export type SeatId = 'armchair-left' | 'armchair-right' | 'window' | 'fireside' | 'counter' | 'centre'
+
+export interface Seat {
+  id: SeatId
+  name: string
+  /** what you see once seated */
+  line: string
+  /** floor position of the seat */
+  pos: [number, number]
+  /** direction the seat faces (radians about Y; local +Z is "forward") */
+  ry: number
+  /** eye height when seated */
+  eye: number
+  /** look at this point instead of straight ahead */
+  look?: [number, number, number]
+}
+
+const FIRE: [number, number, number] = [0, 1.15, -4.0]
+
+/** Both armchairs by the hearth, and one chair at each of the four tables. */
+export const SEATS: Seat[] = [
+  { id: 'armchair-left', name: 'Armchair by the fire', line: 'You sink into the old velvet armchair. The fire is close enough to warm your knees.', pos: [-1.8, -2.25], ry: 2.3, eye: 1.1, look: FIRE },
+  { id: 'armchair-right', name: 'The other armchair', line: 'The armchair creaks a welcome. Someone has left a blanket folded on the arm.', pos: [1.8, -2.25], ry: -2.3, eye: 1.1, look: FIRE },
+  { id: 'window', name: 'Window table', line: 'A seat by the window, where you can watch the snow drift past the glass.', pos: [-3.5, 1.35], ry: -2.1, eye: 1.12 },
+  { id: 'fireside', name: 'Table by the fire', line: 'A little table with the best view of the fireplace.', pos: [-3.3, -0.65], ry: 2.1, eye: 1.12 },
+  { id: 'counter', name: 'Table by the counter', line: 'Close enough to the counter to smell the cakes. Greta waves from behind the cups.', pos: [1.3, -0.25], ry: 2.1, eye: 1.12 },
+  { id: 'centre', name: 'Your table', line: 'The table where your drinks are served. Pull your cup a little closer.', pos: [-0.5, 2.05], ry: -2.1, eye: 1.12 },
+]
+
+export const SEAT_MAP = Object.fromEntries(SEATS.map((s) => [s.id, s])) as Record<SeatId, Seat>
+
+function seatPose(seat: Seat) {
+  const f = new THREE.Vector3(Math.sin(seat.ry), 0, Math.cos(seat.ry))
+  const eye = new THREE.Vector3(seat.pos[0], seat.eye, seat.pos[1]).addScaledVector(f, -0.18)
+  const dir = seat.look ? new THREE.Vector3(...seat.look).sub(eye).normalize() : f.clone().add(new THREE.Vector3(0, -0.22, 0)).normalize()
+  // the orbit pivot sits just in front of your eyes, so dragging turns your head
+  const target = eye.clone().addScaledVector(dir, 0.15)
+  return { eye, target, dir }
+}
+
+/**
+ * Moves the camera into (and back out of) a seat. While seated, dragging looks
+ * around from where you sit; zoom is off and the view is limited to what a
+ * seated person could comfortably turn to see.
+ */
+function SeatCamera({ seat }: { seat: Seat | null }) {
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
+  const camera = useThree((s) => s.camera)
+  const saved = useRef<null | { pos: THREE.Vector3; target: THREE.Vector3; limits: number[]; fov: number }>(null)
+  const anim = useRef<null | { fromP: THREE.Vector3; fromT: THREE.Vector3; toP: THREE.Vector3; toT: THREE.Vector3; fromF: number; toF: number; t: number; done: () => void }>(null)
+  const cam = camera as THREE.PerspectiveCamera
+
+  useEffect(() => {
+    const c = controls
+    if (!c) return
+    const limits = () => [c.minDistance, c.maxDistance, c.minAzimuthAngle, c.maxAzimuthAngle, c.minPolarAngle, c.maxPolarAngle]
+    const setLimits = (l: number[]) => {
+      ;[c.minDistance, c.maxDistance, c.minAzimuthAngle, c.maxAzimuthAngle, c.minPolarAngle, c.maxPolarAngle] = l
+    }
+    const free = () => setLimits([0.01, 100, -Infinity, Infinity, 0, Math.PI])
+    if (seat) {
+      if (!saved.current) saved.current = { pos: camera.position.clone(), target: c.target.clone(), limits: limits(), fov: cam.fov }
+      const { eye, target, dir } = seatPose(seat)
+      free()
+      anim.current = {
+        fromP: camera.position.clone(),
+        fromT: c.target.clone(),
+        toP: eye,
+        toT: target,
+        fromF: cam.fov,
+        // a seated person takes in more of the room
+        toF: Math.max(saved.current.fov, 64),
+        t: 0,
+        done: () => {
+          const az = Math.atan2(-dir.x, -dir.z)
+          setLimits([0.15, 0.15, az - 1.35, az + 1.35, 0.95, 2.1])
+        },
+      }
+    } else if (saved.current) {
+      const back = saved.current
+      saved.current = null
+      free()
+      anim.current = { fromP: camera.position.clone(), fromT: c.target.clone(), toP: back.pos, toT: back.target, fromF: cam.fov, toF: back.fov, t: 0, done: () => setLimits(back.limits) }
+    }
+  }, [seat, controls, camera, cam])
+
+  useFrame((_, dt) => {
+    const a = anim.current
+    if (!a || !controls) return
+    a.t = Math.min(1, a.t + dt / (useVillage.getState().reducedMotion ? 0.35 : 1.3))
+    const k = a.t < 0.5 ? 4 * a.t ** 3 : 1 - (-2 * a.t + 2) ** 3 / 2
+    controls.enabled = false
+    camera.position.lerpVectors(a.fromP, a.toP, k)
+    controls.target.lerpVectors(a.fromT, a.toT, k)
+    cam.fov = a.fromF + (a.toF - a.fromF) * k
+    cam.updateProjectionMatrix()
+    camera.lookAt(controls.target)
+    if (a.t >= 1) {
+      anim.current = null
+      a.done()
+      controls.enabled = true
+      controls.update()
+    }
+  })
+  return null
 }
 
 export const CAFE_VIEW = {
@@ -257,6 +370,8 @@ export function CafeInterior({
   onFire,
   onNote,
   gramophoneOn,
+  seat,
+  onSit,
 }: {
   fireBoost: { current: number }
   orders: string[]
@@ -265,6 +380,8 @@ export function CafeInterior({
   onFire: () => void
   onNote: () => void
   gramophoneOn: boolean
+  seat: SeatId | null
+  onSit: (id: SeatId) => void
 }) {
   const built = useMemo(buildCafe, [])
   const board = useMemo(chalkboardTexture, [])
@@ -315,6 +432,20 @@ export function CafeInterior({
           </group>
         )
       })}
+      <SeatCamera seat={seat ? SEAT_MAP[seat] : null} />
+      {SEATS.filter((st) => st.id !== seat).map((st) => (
+        <Hotspot
+          key={st.id}
+          quiet
+          position={[st.pos[0], 0.6, st.pos[1]]}
+          size={st.id.startsWith('armchair') ? [1.0, 1.2, 1.0] : [0.55, 1.0, 0.55]}
+          label={st.name}
+          hint="Sit here"
+          labelOffset={0.25}
+          onSelect={() => onSit(st.id)}
+        />
+      ))}
+
       {/* chalkboard */}
       <mesh position={[W / 2 - 0.1, 3.3, -0.9]} rotation={[0, -Math.PI / 2, 0]} raycast={() => null}>
         <planeGeometry args={[2.7, 1.0]} />

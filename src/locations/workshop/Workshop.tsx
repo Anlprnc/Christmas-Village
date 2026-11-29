@@ -268,7 +268,7 @@ export default function Workshop() {
       </div>
 
       {/* a little ledger of toys you've woken up */}
-      <div className="cv-glass absolute bottom-5 left-5 z-10 rounded-2xl px-4 py-3 max-sm:bottom-auto max-sm:left-auto max-sm:right-4 max-sm:top-28">
+      <div className="cv-ui cv-glass absolute bottom-5 left-5 z-10 rounded-2xl px-4 py-3 max-sm:bottom-auto max-sm:left-auto max-sm:right-4 max-sm:top-28">
         <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-snow/50">Toys woken</p>
         <div className="mt-1.5 flex items-center gap-1.5">
           {(Object.keys(TOYS) as ToyId[]).map((id) => (
@@ -284,7 +284,7 @@ export default function Workshop() {
         {(line || all) && (
           <motion.p
             key={line ?? 'all'}
-            className="pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto w-fit max-w-[min(560px,90%)] rounded-2xl bg-black/45 px-5 py-3 text-center font-serif text-lg italic leading-snug text-snow/90 backdrop-blur max-sm:bottom-24"
+            className="cv-ui pointer-events-none absolute inset-x-0 bottom-6 z-10 mx-auto w-fit max-w-[min(560px,90%)] rounded-2xl bg-black/45 px-5 py-3 text-center font-serif text-lg italic leading-snug text-snow/90 backdrop-blur max-sm:bottom-24"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}

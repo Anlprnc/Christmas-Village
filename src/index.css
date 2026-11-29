@@ -315,3 +315,15 @@ a,
     min-height: 40px;
   }
 }
+
+/* hide-the-interface mode ------------------------------------------------ */
+.cv-ui {
+  transition: opacity 0.5s ease;
+}
+html.cv-ui-hidden .cv-ui {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html.cv-ui-hidden .cv-ui * {
+  pointer-events: none !important;
+}

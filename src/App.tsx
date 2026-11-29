@@ -2,6 +2,8 @@ import { lazy, Suspense, useMemo } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { useVillage } from './store/useVillage'
 import { LiveAnnouncer } from './ui/A11y'
+import { UiToggle } from './ui/UiToggle'
+import { DeepLink } from './ui/DeepLink'
 import { LabelLayer } from './scene/labels'
 import { useTouchUI } from './utils/useTouchUI'
 import { hasWebGL } from './utils/device'
@@ -29,7 +31,7 @@ export default function App() {
       <Suspense fallback={null}>
         <VillageScene />
       </Suspense>
-      <div className="pointer-events-none fixed inset-0 z-10">
+      <div className="cv-ui pointer-events-none fixed inset-0 z-10">
         <LabelLayer scope="village" touch={touch} showAll={browsing} />
       </div>
       <Intro />
@@ -41,6 +43,8 @@ export default function App() {
       <SecretToast />
       <AmbientAudio />
       <LiveAnnouncer />
+      <UiToggle />
+      <DeepLink />
     </MotionConfig>
   )
 }

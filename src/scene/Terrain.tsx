@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { cobbleTexture, pathTexture, snowBumpTexture } from './textures'
-import { LOCATION_MAP } from '../data/locations'
+import { LOCATION_MAP, polar } from '../data/locations'
 import { env } from './env'
 import { rng } from '../utils/random'
 
@@ -130,12 +130,15 @@ function Paths() {
     add([1.6, 22], [4.5, 31])
     add([4.5, 38], [7, 60])
     add([0, -12], [0, -21])
-    add([-11, 8], [-22, 12], 2.6)
-    add([-9, 22], [-4, 12], 2.6)
-    add([12, -2], [28, 2], 2.6)
-    add([-12, -2], [-28, 0], 2.6)
-    add([8, -9], [22, -20], 2.4)
-    add([-8, -9], [-21, -21], 2.4)
+    // lanes out through the gaps between buildings, to the houses beyond (the routes villagers walk)
+    const xz = (deg: number, r: number): [number, number] => {
+      const [x, , z] = polar(deg, r)
+      return [x, z]
+    }
+    for (const [deg, r] of [[60, 26.6], [100, 27.2], [255, 27.4], [300, 26.2], [335, 26.4]]) add(xz(deg, 13.6), xz(deg, r), 2.4)
+    // down to the skating deck
+    add(xz(195, 13.6), xz(195, 19), 2.6)
+    add(xz(195, 19), [-10.6, 22.4], 2.6)
     return out
   }, [])
   const mat = useMemo(

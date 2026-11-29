@@ -88,3 +88,11 @@ export const Compass = (p: SVGProps<SVGSVGElement>) => (
     <path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21" opacity="0.6" />
   </svg>
 )
+
+export const Eye = ({ off, ...p }: SVGProps<SVGSVGElement> & { off?: boolean }) => (
+  <svg {...base} {...p}>
+    <path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z" />
+    <circle cx="12" cy="12" r="3" />
+    {off && <path d="M4 4l16 16" />}
+  </svg>
+)

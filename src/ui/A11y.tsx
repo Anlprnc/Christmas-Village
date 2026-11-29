@@ -3,6 +3,9 @@ import { useVillage } from '../store/useVillage'
 import { LOCATION_MAP } from '../data/locations'
 import { EXPERIENCES } from '../locations/registry'
 
+/** the title written in index.html, captured before anything changes it */
+const HOME_TITLE = typeof document !== 'undefined' ? document.title : 'Christmasville'
+
 const TIME_NAMES = { morning: 'Winter morning', sunset: 'Christmas sunset', night: 'Magical Christmas night' }
 
 /**
@@ -39,7 +42,8 @@ export function LiveAnnouncer() {
   }, [time])
 
   useEffect(() => {
-    document.title = focused ? `${LOCATION_MAP[focused].name} · Christmasville` : 'Christmasville'
+    // in the square, keep the page's full (search-friendly) title from index.html
+    document.title = focused ? `${LOCATION_MAP[focused].name} · Christmasville` : HOME_TITLE
   }, [focused])
 
   return (

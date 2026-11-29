@@ -17,6 +17,7 @@ export function Hotspot({
   hint,
   onSelect,
   labelOffset = 0.4,
+  quiet = false,
   children,
 }: {
   position: [number, number, number]
@@ -25,6 +26,8 @@ export function Hotspot({
   hint?: string
   onSelect: () => void
   labelOffset?: number
+  /** label only while hovered (for things that would clutter the room, like chairs) */
+  quiet?: boolean
   children?: ReactNode
 }) {
   const id = `hotspot:${label}`
@@ -34,7 +37,7 @@ export function Hotspot({
     position: [position[0], position[1] + size[1] / 2 + labelOffset, position[2]],
     title: label,
     hint,
-    always: true,
+    always: !quiet,
   })
   const hover = (v: boolean) => useLabels.getState().patch(id, { hover: v })
   // keep the latest handler reachable from the DOM label / touch bar

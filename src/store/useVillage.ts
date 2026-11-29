@@ -57,6 +57,9 @@ interface VillageState {
   ambientOn: boolean
   volume: number
 
+  /** the visitor has hidden the interface to just look at the scene */
+  uiHidden: boolean
+  setUiHidden: (v: boolean) => void
   /** hidden things the visitor has discovered (remembered between visits) */
   secrets: SecretId[]
   /** the most recent discovery, for the toast */
@@ -104,6 +107,8 @@ export const useVillage = create<VillageState>((set) => ({
   ambientOn: true,
   volume: 0.55,
 
+  uiHidden: false,
+  setUiHidden: (uiHidden) => set({ uiHidden }),
   secrets: loadSecrets(),
   lastSecret: null,
   findSecret: (id) => {

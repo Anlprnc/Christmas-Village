@@ -27,7 +27,8 @@ function useEscapeToReturn() {
   useEffect(() => {
     if (!focused) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') goBack()
+      // inside a location, Esc steps outside first (handled by the experience)
+      if (e.key === 'Escape' && !e.defaultPrevented && !useVillage.getState().inside) goBack()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -61,7 +62,7 @@ export function LocationPanel() {
         <motion.aside
           key={loc.id}
           aria-label={loc.name}
-          className="cv-glass cv-scroll fixed z-20 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-3xl p-6 short:p-5 max-sm:inset-x-3 max-sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:top-1/2 sm:w-[380px] sm:-translate-y-1/2 sm:p-9 sm:short:top-[4.75rem] sm:short:max-h-[calc(100dvh-5.5rem)] sm:short:translate-y-0 sm:short:p-6"
+          className="cv-ui cv-glass cv-scroll fixed z-20 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-3xl p-6 short:p-5 max-sm:inset-x-3 max-sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:top-1/2 sm:w-[380px] sm:-translate-y-1/2 sm:p-9 sm:short:top-[4.75rem] sm:short:max-h-[calc(100dvh-5.5rem)] sm:short:translate-y-0 sm:short:p-6"
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 16, transition: { duration: 0.35 } }}
@@ -115,7 +116,7 @@ export function TreeMessage() {
       {show && (
         <motion.div
           key="tree"
-          className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-center sm:pb-16"
+          className="cv-ui pointer-events-none fixed inset-x-0 bottom-0 z-20 flex flex-col items-center px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-center sm:pb-16"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.5 } }}
