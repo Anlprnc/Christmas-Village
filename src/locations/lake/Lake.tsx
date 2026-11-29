@@ -14,30 +14,15 @@ const THOUGHTS = [
   'The stars over the lake are the same ones over home.',
 ]
 
-/** A quiet place: almost no interface, a slow orbit, a breathing guide, and skating. */
+/** A quiet place: almost no interface, a slow orbit, and skating. */
 export default function Lake() {
   const skating = useVillage((s) => s.skating)
-  const reduced = useVillage((s) => s.reducedMotion)
   const [i, setI] = useState(0)
-  const [breathe, setBreathe] = useState(false)
-  const [phase, setPhase] = useState<'in' | 'out'>('in')
 
   useEffect(() => {
     const id = window.setInterval(() => setI((n) => (n + 1) % THOUGHTS.length), 11000)
     return () => window.clearInterval(id)
   }, [])
-
-  useEffect(() => {
-    if (!breathe) return
-    setPhase('in')
-    let t: number
-    const loop = (p: 'in' | 'out') => {
-      setPhase(p)
-      t = window.setTimeout(() => loop(p === 'in' ? 'out' : 'in'), p === 'in' ? 4000 : 6000)
-    }
-    loop('in')
-    return () => window.clearTimeout(t)
-  }, [breathe])
 
   const toggleSkate = () => {
     const on = !skating
@@ -65,48 +50,22 @@ export default function Lake() {
         </button>
       </div>
 
-      {/* the breathing guide */}
-      <AnimatePresence>
-        {breathe && (
-          <motion.div className="absolute inset-0 grid place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }}>
-            <div className="relative grid h-64 w-64 place-items-center">
-              <motion.span
-                className="absolute inset-0 rounded-full border border-snow/40 bg-snow/[0.04]"
-                animate={{ scale: phase === 'in' ? 1 : 0.55 }}
-                transition={{ duration: reduced ? 0.01 : phase === 'in' ? 4 : 6, ease: 'easeInOut' }}
-              />
-              <motion.span
-                className="absolute inset-[30%] rounded-full bg-gold/10 blur-xl"
-                animate={{ opacity: phase === 'in' ? 0.9 : 0.3 }}
-                transition={{ duration: phase === 'in' ? 4 : 6 }}
-              />
-              <span className="relative font-serif text-2xl italic text-snow/90">{phase === 'in' ? 'Breathe in' : 'and let it go'}</span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-5 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:pb-10">
         <AnimatePresence mode="wait">
-          {!breathe && (
-            <motion.p
-              key={i}
-              className="max-w-xl text-center font-serif text-[22px] italic leading-snug text-snow/90 [text-shadow:0_2px_20px_rgba(0,0,0,0.7)] sm:text-[26px]"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 1.6 }}
-            >
-              {THOUGHTS[i]}
-            </motion.p>
-          )}
+          <motion.p
+            key={i}
+            className="max-w-xl text-center font-serif text-[22px] italic leading-snug text-snow/90 [text-shadow:0_2px_20px_rgba(0,0,0,0.7)] sm:text-[26px]"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 1.6 }}
+          >
+            {THOUGHTS[i]}
+          </motion.p>
         </AnimatePresence>
         <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
           <button type="button" className="cv-chip cv-focus" aria-pressed={skating} onClick={toggleSkate}>
             {skating ? 'Skating · gold scarf' : 'Lace up your skates'}
-          </button>
-          <button type="button" className="cv-chip cv-focus" aria-pressed={breathe} onClick={() => setBreathe((b) => !b)}>
-            {breathe ? 'Stop breathing exercise' : 'Breathe with the lake'}
           </button>
         </div>
       </div>
