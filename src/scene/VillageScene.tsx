@@ -19,6 +19,7 @@ import { ChimneySmoke } from './ChimneySmoke'
 import { CameraController, INTRO_POSE } from './CameraController'
 import { InteractiveLocations } from './InteractiveBuilding'
 import { Skaters } from './Skaters'
+import { Villagers } from './Villagers'
 import { LabelProjector } from './LabelProjector'
 import { EXPERIENCES } from '../locations/registry'
 
@@ -124,6 +125,7 @@ export function VillageScene() {
         <TreeMagic />
         <ChimneySmoke />
         <Skaters />
+        <Villagers />
         <SnowParticles />
         <Spindrift />
         <Secrets />

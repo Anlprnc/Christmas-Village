@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useVillage, type TimeMode } from '../store/useVillage'
 import { LOCATION_MAP, LOCATIONS } from '../data/locations'
 import { audio } from '../audio/AudioEngine'
-import { isTouchDevice } from '../utils/device'
 import { SecretTally } from './SecretToast'
+import { useTouchUI } from '../utils/useTouchUI'
 import { Compass, Gear, Moon, Snowflake, Sound, StarMark, Sun, Sunset, Wind } from './icons'
 
 const ease = [0.22, 0.7, 0.2, 1] as const
@@ -219,7 +219,7 @@ function TopBar() {
 const CONDITIONS = ['Light snowfall', 'Gentle snow', 'Soft flurries', 'Snowing quietly']
 const DIRS = ['N', 'NE', 'NW', 'E']
 
-function Weather() {
+function Weather({ compact = false }: { compact?: boolean }) {
   const time = useVillage((s) => s.time)
   const [w, setW] = useState({ temp: -6, wind: 8, cond: 0, dir: 1 })
   useEffect(() => {
@@ -243,12 +243,37 @@ function Weather() {
           <span className="font-serif text-xl text-snow">{w.temp + offset}°</span>
           <span className="text-[12px] text-snow/75">{CONDITIONS[w.cond]}</span>
         </div>
-        <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-snow/45">
+        <div className={`flex items-center gap-1.5 text-[10px] uppercase tracking-[0.14em] text-snow/45 ${compact ? 'hidden' : ''}`}>
           <Wind width={11} height={11} />
           {w.wind} km/h {DIRS[w.dir]} · {label}
         </div>
       </div>
     </div>
+  )
+}
+
+/** Phones & tablets: every place one thumb-tap away, in a swipeable row at the bottom. */
+function PlacesBar() {
+  return (
+    <nav
+      aria-label="Places in the village"
+      className="cv-scroll pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex gap-2 overflow-x-auto px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)]"
+    >
+      {LOCATIONS.map((l) => (
+        <button
+          key={l.id}
+          type="button"
+          className="cv-chip cv-focus shrink-0 !font-serif !text-[15px] !normal-case !tracking-normal"
+          onClick={() => {
+            audio.select(l.id)
+            useVillage.getState().focus(l.id)
+          }}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-gold shadow-[0_0_6px_rgba(214,173,105,0.9)]" aria-hidden />
+          {l.name}
+        </button>
+      ))}
+    </nav>
   )
 }
 
@@ -260,19 +285,19 @@ function Hint() {
     const t = window.setTimeout(() => setShowIntroHint(false), 14000)
     return () => window.clearTimeout(t)
   }, [])
-  const touch = isTouchDevice()
+  const touch = useTouchUI()
   let text: string | null = null
   if (focused) text = null
   else if (hovered) text = `${touch ? 'Tap' : 'Click'} to visit ${LOCATION_MAP[hovered].name}`
   else if (showIntroHint)
-    text = touch ? 'Drag to look around · Pinch to zoom · Tap a name to visit' : 'Drag to look around · Scroll to zoom · Click a building to visit'
+    text = touch ? 'Drag to look around · Pinch to zoom · Tap a place to visit' : 'Drag to look around · Scroll to zoom · Click a building to visit'
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
       <AnimatePresence mode="wait">
         {text && (
           <motion.p
             key={text}
-            className="rounded-full bg-black/25 px-4 py-2 text-center text-[11px] uppercase tracking-[0.2em] text-snow/70 backdrop-blur-sm max-sm:mb-20"
+            className={`rounded-full bg-black/25 px-4 py-2 text-center text-[11px] uppercase tracking-[0.2em] text-snow/70 backdrop-blur-sm ${touch ? 'mb-[8.25rem]' : 'max-sm:mb-20'}`}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
@@ -290,6 +315,7 @@ export function HUD() {
   const phase = useVillage((s) => s.phase)
   const focused = useVillage((s) => s.focused)
   const inside = useVillage((s) => s.inside)
+  const touch = useTouchUI()
   return (
     <AnimatePresence>
       {phase === 'explore' && (
@@ -298,11 +324,12 @@ export function HUD() {
             <TopBar />
           </div>
           <Hint />
+          {touch && !focused && <PlacesBar />}
           <div
-            className={`pointer-events-none fixed bottom-0 left-0 z-10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-700 sm:p-6 ${focused ? 'opacity-0' : 'opacity-100'}`}
+            className={`pointer-events-none fixed left-0 z-10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-700 sm:p-6 ${touch ? 'bottom-[3.6rem] !pb-2' : 'bottom-0'} ${focused ? 'opacity-0' : 'opacity-100'}`}
           >
             <div className="flex items-end gap-2">
-              <Weather />
+              <Weather compact={touch} />
               <SecretTally />
             </div>
           </div>
