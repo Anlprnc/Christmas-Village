@@ -117,8 +117,10 @@ export function InteriorCanvas({
         </EffectComposer>
       )}
     </Canvas>
-    <LabelLayer scope="interior" touch={touch} />
-    {touch && hotspotBar && <HotspotBar />}
+    <div className="cv-ui pointer-events-none absolute inset-0">
+      <LabelLayer scope="interior" touch={touch} />
+      {touch && hotspotBar && <HotspotBar />}
+    </div>
     </>
   )
 }

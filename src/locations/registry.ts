@@ -11,6 +11,8 @@ export interface Experience {
   mode: 'overlay' | 'world'
   /** play the wooden door when stepping in */
   door?: boolean
+  /** a 3D scene worth looking at with the interface hidden */
+  canHideUI?: boolean
   Component: LazyExoticComponent<ComponentType>
 }
 
@@ -20,6 +22,7 @@ export const EXPERIENCES: Partial<Record<LocationId, Experience>> = {
     cta: 'Step inside',
     mode: 'overlay',
     door: true,
+    canHideUI: true,
     Component: lazy(() => import('./cafe/Cafe')),
   },
   post: {
@@ -32,6 +35,7 @@ export const EXPERIENCES: Partial<Record<LocationId, Experience>> = {
     cta: 'Step into the workshop',
     mode: 'overlay',
     door: true,
+    canHideUI: true,
     Component: lazy(() => import('./workshop/Workshop')),
   },
   market: {
@@ -48,6 +52,7 @@ export const EXPERIENCES: Partial<Record<LocationId, Experience>> = {
   lake: {
     cta: 'Stay a while',
     mode: 'world',
+    canHideUI: true,
     Component: lazy(() => import('./lake/Lake')),
   },
   giftshop: {

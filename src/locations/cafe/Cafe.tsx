@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { InteriorCanvas } from '../shared/InteriorCanvas'
 import { ExperienceHeader } from '../LocationExperience'
-import { CafeInterior, CAFE_SPOTS, CAFE_VIEW } from './CafeInterior'
+import { CafeInterior, CAFE_SPOTS, CAFE_VIEW, SEATS, SEAT_MAP, type SeatId } from './CafeInterior'
 import { RECORDS } from '../../audio/records'
 import { useFaceRequest } from '../../scene/labels'
 import { useTouchUI } from '../../utils/useTouchUI'
@@ -112,6 +112,8 @@ export default function Cafe() {
   const [orders, setOrders] = useState<string[]>([])
   const [toast, setToast] = useState<string | null>(null)
   const [record, setRecord] = useState(() => audio.currentRecord)
+  const [seat, setSeat] = useState<SeatId | null>(null)
+  const [seatPicker, setSeatPicker] = useState(false)
   const noteIdx = useRef(0)
   const touch = useTouchUI()
   /** on phones & tablets, turn the view towards what you picked (a narrow screen can't see the whole room) */
@@ -157,6 +159,32 @@ export default function Cafe() {
       setToast('The needle drops. A crackly old record fills the room.')
     }
   }
+  const sit = (id: SeatId) => {
+    audio.creak()
+    setSeat(id)
+    setSeatPicker(false)
+    setToast(SEAT_MAP[id].line)
+  }
+  const standUp = () => {
+    audio.creak()
+    setSeat(null)
+  }
+
+  // Esc gets you out of your seat first, then (next press) out of the café
+  useEffect(() => {
+    if (!seat && !seatPicker) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (seatPicker) setSeatPicker(false)
+      else standUp()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seat, seatPicker])
+
   const order = (d: Drink) => {
     audio.note(81, 0.03, 1)
     window.setTimeout(() => audio.note(86, 0.03, 1.4), 120)
@@ -180,6 +208,8 @@ export default function Cafe() {
           onFire={stoke}
           onNote={readNote}
           gramophoneOn={gramophone}
+          seat={seat}
+          onSit={sit}
         />
       </InteriorCanvas>
 
@@ -188,7 +218,16 @@ export default function Cafe() {
         <ExperienceHeader kicker="Hot chocolate & fireside stories · since 1891" title="Café Kerzenlicht" />
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
+      <div className="cv-ui absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
+        {seat ? (
+          <button type="button" className="cv-chip cv-focus !border-gold/60 !text-gold" onClick={standUp}>
+            Stand up
+          </button>
+        ) : (
+          <button type="button" className="cv-chip cv-focus" onClick={() => setSeatPicker((v) => !v)} aria-expanded={seatPicker} aria-pressed={seatPicker}>
+            Take a seat
+          </button>
+        )}
         <button type="button" className="cv-chip cv-focus" onClick={() => (face('menu'), setMenu(true))} aria-pressed={menu}>
           Menu
         </button>
@@ -203,11 +242,37 @@ export default function Cafe() {
         </button>
       </div>
 
+      {/* choose where to sit */}
+      <AnimatePresence>
+        {seatPicker && (
+          <motion.div
+            className="cv-ui cv-sheet absolute inset-x-3 bottom-[max(9.5rem,calc(env(safe-area-inset-bottom)+9rem))] z-20 mx-auto max-w-sm rounded-2xl p-3 sm:bottom-24"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.3 }}
+            role="dialog"
+            aria-label="Take a seat"
+          >
+            <p className="px-2 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/90">Take a seat</p>
+            <ul>
+              {SEATS.map((st) => (
+                <li key={st.id}>
+                  <button type="button" onClick={() => sit(st.id)} className="cv-focus w-full rounded-xl px-2 py-2 text-left font-serif text-[18px] text-snow/90 transition hover:bg-gold/10 hover:text-gold">
+                    {st.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* the record on the turntable */}
       <AnimatePresence>
         {gramophone && (
           <motion.div
-            className="cv-sheet absolute right-4 top-[6.5rem] z-10 flex w-[min(19rem,calc(100%-2rem))] items-center gap-3 rounded-2xl p-3 pr-2 sm:right-8 sm:top-32"
+            className="cv-ui cv-sheet absolute right-4 top-[6.5rem] z-10 flex w-[min(19rem,calc(100%-2rem))] items-center gap-3 rounded-2xl p-3 pr-2 sm:right-8 sm:top-32"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -239,7 +304,7 @@ export default function Cafe() {
         {toast && (
           <motion.p
             key={toast}
-            className="pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto max-sm:bottom-[8.75rem] w-fit max-w-[90%] rounded-full bg-black/45 px-5 py-2.5 text-center font-serif text-lg italic text-snow/90 backdrop-blur"
+            className="cv-ui pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto max-sm:bottom-[8.75rem] w-fit max-w-[90%] rounded-full bg-black/45 px-5 py-2.5 text-center font-serif text-lg italic text-snow/90 backdrop-blur"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}

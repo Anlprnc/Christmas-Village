@@ -656,6 +656,29 @@ class AudioEngine {
     f.frequency.linearRampToValueAtTime(3800, t + 1.0)
   }
 
+  /** Sitting down in an old wooden chair: a creak and a soft settle. */
+  creak() {
+    if (!this.ctx) return
+    const ctx = this.ctx
+    const t = ctx.currentTime
+    const o = ctx.createOscillator()
+    o.type = 'sawtooth'
+    o.frequency.setValueAtTime(140, t)
+    o.frequency.linearRampToValueAtTime(95, t + 0.32)
+    const f = ctx.createBiquadFilter()
+    f.type = 'bandpass'
+    f.frequency.value = 1100
+    f.Q.value = 7
+    const g = ctx.createGain()
+    g.gain.setValueAtTime(0, t)
+    g.gain.linearRampToValueAtTime(0.025, t + 0.06)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38)
+    o.connect(f).connect(g).connect(this.buses.sfx)
+    o.start(t)
+    o.stop(t + 0.4)
+    this.burst(t + 0.28, { freq: 260, q: 0.7, gain: 0.08, decay: 0.25, attack: 0.02 })
+  }
+
   /* ---------------- secrets ---------------- */
 
   /** A sparkling, descending-then-rising celesta flourish for a discovery. */

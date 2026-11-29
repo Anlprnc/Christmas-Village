@@ -257,7 +257,7 @@ function PlacesBar() {
   return (
     <nav
       aria-label="Places in the village"
-      className="cv-scroll pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex gap-2 overflow-x-auto px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)]"
+      className="cv-ui cv-scroll pointer-events-auto fixed inset-x-0 bottom-0 z-20 flex gap-2 overflow-x-auto px-4 pb-[max(0.85rem,env(safe-area-inset-bottom))] pt-2 [scrollbar-width:none] [mask-image:linear-gradient(90deg,transparent,#000_16px,#000_calc(100%-16px),transparent)]"
     >
       {LOCATIONS.map((l) => (
         <button
@@ -292,7 +292,7 @@ function Hint() {
   else if (showIntroHint)
     text = touch ? 'Drag to look around · Pinch to zoom · Tap a place to visit' : 'Drag to look around · Scroll to zoom · Click a building to visit'
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
+    <div className="cv-ui pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
       <AnimatePresence mode="wait">
         {text && (
           <motion.p
@@ -320,13 +320,13 @@ export function HUD() {
     <AnimatePresence>
       {phase === 'explore' && (
         <motion.div key="hud" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.4, ease }}>
-          <div className={`transition-opacity duration-700 ${inside ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
+          <div className={`cv-ui transition-opacity duration-700 ${inside ? 'pointer-events-none opacity-0' : 'opacity-100'}`}>
             <TopBar />
           </div>
           <Hint />
           {touch && !focused && <PlacesBar />}
           <div
-            className={`pointer-events-none fixed left-0 z-10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-700 sm:p-6 ${touch ? 'bottom-[3.6rem] !pb-2' : 'bottom-0'} ${focused ? 'opacity-0' : 'opacity-100'}`}
+            className={`cv-ui pointer-events-none fixed left-0 z-10 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] transition-opacity duration-700 sm:p-6 ${touch ? 'bottom-[3.6rem] !pb-2' : 'bottom-0'} ${focused ? 'opacity-0' : 'opacity-100'}`}
           >
             <div className="flex items-end gap-2">
               <Weather compact={touch} />
