@@ -4,6 +4,7 @@ import { useVillage } from './store/useVillage'
 import { LiveAnnouncer } from './ui/A11y'
 import { UiToggle } from './ui/UiToggle'
 import { DeepLink } from './ui/DeepLink'
+import { AnalyticsTracker, ConsentBanner } from './analytics/Consent'
 import { LabelLayer } from './scene/labels'
 import { useTouchUI } from './utils/useTouchUI'
 import { hasWebGL } from './utils/device'
@@ -45,6 +46,8 @@ export default function App() {
       <LiveAnnouncer />
       <UiToggle />
       <DeepLink />
+      <AnalyticsTracker />
+      <ConsentBanner />
     </MotionConfig>
   )
 }

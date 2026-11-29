@@ -5,6 +5,8 @@ import { LOCATION_MAP, LOCATIONS } from '../data/locations'
 import { audio } from '../audio/AudioEngine'
 import { SecretTally } from './SecretToast'
 import { useTouchUI } from '../utils/useTouchUI'
+import { useConsent } from '../analytics/Consent'
+import { analyticsConfigured, setConsent } from '../analytics/analytics'
 import { Compass, Gear, Moon, Snowflake, Sound, StarMark, Sun, Sunset, Wind } from './icons'
 
 const ease = [0.22, 0.7, 0.2, 1] as const
@@ -126,6 +128,7 @@ function TimeSelector() {
 
 function Settings({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
   const { reducedMotion, setReducedMotion, quality, setQuality } = useVillage()
+  const consent = useConsent()
   return (
     <div className="relative">
       <button type="button" className="cv-icon-btn cv-focus" aria-label="Settings" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -135,6 +138,9 @@ function Settings({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => v
         <p className="mb-2 font-serif text-lg text-snow">Settings</p>
         <Toggle on={reducedMotion} onChange={setReducedMotion} label="Reduced motion" hint="Calmer snow, shorter camera moves" />
         <Toggle on={quality === 'high'} onChange={(v) => setQuality(v ? 'high' : 'low')} label="High quality" hint="Shadows, glow and denser snowfall" />
+        {analyticsConfigured && (
+          <Toggle on={consent === 'granted'} onChange={(v) => setConsent(v ? 'granted' : 'denied')} label="Count my visit" hint="Anonymous visitor counts (Google Analytics)" />
+        )}
       </Popover>
     </div>
   )

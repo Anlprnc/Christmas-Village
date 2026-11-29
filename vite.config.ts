@@ -9,7 +9,7 @@ import { SEO_PAGES, robotsTxt, sitemapXml } from './seo/pages.ts'
  * the sitemap carry the real address. Without it, those absolute URLs are left
  * out rather than guessed.
  */
-function seo(site: string): Plugin {
+function seo(site: string, gaId: string): Plugin {
   const fillUrls = (html: string) => {
     const tags = site
       ? [
@@ -34,7 +34,7 @@ function seo(site: string): Plugin {
         const page = SEO_PAGES.find((p) => path === `/${p.slug}/` || path === `/${p.slug}`)
         if (page) {
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
-          res.end(page.html(site))
+          res.end(page.html(site, gaId))
           return
         }
         if (path === '/robots.txt') {
@@ -51,7 +51,7 @@ function seo(site: string): Plugin {
       })
     },
     generateBundle() {
-      for (const p of SEO_PAGES) this.emitFile({ type: 'asset', fileName: `${p.slug}/index.html`, source: p.html(site) })
+      for (const p of SEO_PAGES) this.emitFile({ type: 'asset', fileName: `${p.slug}/index.html`, source: p.html(site, gaId) })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(site) })
       if (site) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(site) })
       else this.warn('SITE_URL is not set: canonical links, og:url and sitemap.xml were left out. Set it to your domain before deploying.')
@@ -63,7 +63,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const site = (env.SITE_URL ?? '').trim().replace(/\/+$/, '')
   return {
-    plugins: [react(), tailwindcss(), seo(site)],
+    plugins: [react(), tailwindcss(), seo(site, (env.VITE_GA_ID ?? '').trim())],
     build: {
       // three.js lives in the lazily-loaded village chunk; the title screen doesn't wait for it
       chunkSizeWarningLimit: 1400,

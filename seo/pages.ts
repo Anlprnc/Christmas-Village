@@ -13,7 +13,7 @@ export interface SeoPage {
   slug: string
   title: string
   description: string
-  html: (site: string) => string
+  html: (site: string, gaId?: string) => string
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -22,7 +22,7 @@ function jsonLd(data: unknown) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`
 }
 
-function layout(opts: { site: string; slug: string; title: string; description: string; body: string; ld: unknown[] }) {
+function layout(opts: { site: string; gaId: string; slug: string; title: string; description: string; body: string; ld: unknown[] }) {
   const url = opts.site ? `${opts.site}/${opts.slug}/` : `/${opts.slug}/`
   const abs = (p: string) => (opts.site ? `${opts.site}${p}` : p)
   const breadcrumbs = {
@@ -73,8 +73,43 @@ ${opts.body}
   <p class="cta-wrap"><a class="cta" href="/">Enter the Christmas village</a></p>
   <p>Christmasville is a free interactive 3D Christmas village you can explore in your browser. Somewhere in the world, it's always Christmas.</p>
 </footer>
+${analyticsSnippet(opts.gaId)}
 </body>
 </html>`
+}
+
+/**
+ * The same consent-first Google Analytics as the village: nothing loads until the
+ * visitor agrees, and the choice is shared with the app (same storage key).
+ */
+function analyticsSnippet(gaId: string) {
+  if (!/^G-[A-Z0-9]+$/i.test(gaId)) return ''
+  return `<div id="cv-consent" class="consent" role="dialog" aria-label="Counting visits" hidden>
+  <p class="consent-title">May we count your visit?</p>
+  <p>With your permission, Christmasville uses Google Analytics cookies to count visitors. No ads, nothing sold. You can change your mind any time in the village's Settings.</p>
+  <p><button type="button" data-yes>Yes, count me</button> <button type="button" data-no class="ghost">No thanks</button></p>
+</div>
+<script>
+(function () {
+  var ID = ${JSON.stringify(gaId)}, K = 'christmasville:analytics-consent', c = null;
+  try { c = localStorage.getItem(K) } catch (e) {}
+  function save(v) { try { localStorage.setItem(K, v) } catch (e) {} }
+  function load() {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments) };
+    gtag('js', new Date());
+    gtag('config', ID, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID);
+    document.head.appendChild(s);
+  }
+  if (c === 'granted') { load(); return }
+  if (c === 'denied') return;
+  var b = document.getElementById('cv-consent'); b.hidden = false;
+  b.querySelector('[data-yes]').onclick = function () { save('granted'); b.hidden = true; load() };
+  b.querySelector('[data-no]').onclick = function () { save('denied'); b.hidden = true };
+})();
+</script>`
 }
 
 const CSS = `
@@ -102,6 +137,12 @@ ul.clean{padding-left:1.1em}
 footer{max-width:760px;margin:0 auto;padding:8px 24px 48px;text-align:center;color:rgba(244,241,233,.55);font-size:14px}
 details{border-top:1px solid rgba(244,241,233,.1);padding:12px 0}
 summary{cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif;font-size:21px}
+.consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:10;max-width:440px;margin:0 auto;background:rgba(14,20,30,.94);border:1px solid rgba(244,241,233,.12);border-radius:18px;padding:16px 18px;font-size:13px;color:rgba(244,241,233,.7);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}
+.consent[hidden]{display:none}
+.consent p{margin:.3em 0}
+.consent-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;color:#f4f1e9}
+.consent button{cursor:pointer;border:0;border-radius:999px;background:#d6ad69;color:#172536;padding:10px 18px;font:600 10px Manrope,sans-serif;letter-spacing:.22em;text-transform:uppercase;margin:8px 6px 0 0}
+.consent button.ghost{background:transparent;color:rgba(244,241,233,.8);border:1px solid rgba(244,241,233,.2)}
 `
 
 /* ------------------------------------------------------------------ */
@@ -120,9 +161,10 @@ const villagePage: SeoPage = {
   title: 'Christmas Village · Explore a Virtual 3D Christmas Town | Christmasville',
   description:
     'A free virtual Christmas village to explore in 3D: a snowy Christmas town with a giant Christmas tree, a cosy café, a Christmas market, a toy workshop, a cinema of Christmas movies and a frozen lake.',
-  html: (site) =>
+  html: (site, gaId = '') =>
     layout({
       site,
+      gaId,
       slug: 'christmas-village',
       title: villagePage.title,
       description: villagePage.description,
@@ -182,9 +224,10 @@ const moviesPage: SeoPage = {
   slug: 'christmas-movies',
   title: `${FILMS.length} Classic Christmas Movies to Watch This December | Christmasville`,
   description: `The Lumière Cinema's Christmas movie list: ${FILMS.length} classic and family Christmas films, from It's a Wonderful Life to Elf and Klaus, with why each one is worth watching.`,
-  html: (site) =>
+  html: (site, gaId = '') =>
     layout({
       site,
+      gaId,
       slug: 'christmas-movies',
       title: moviesPage.title,
       description: moviesPage.description,
@@ -239,9 +282,10 @@ const postcardsPage: SeoPage = {
   title: 'Send a Free Christmas Postcard Online · Digital Christmas E-Card | Christmasville',
   description:
     'Write and send a free digital Christmas postcard from the Old Post Office in Christmasville. Choose an illustrated Christmas card, add your message and share the link. No sign-up needed.',
-  html: (site) =>
+  html: (site, gaId = '') =>
     layout({
       site,
+      gaId,
       slug: 'christmas-postcards',
       title: postcardsPage.title,
       description: postcardsPage.description,

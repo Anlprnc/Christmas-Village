@@ -5,6 +5,7 @@ import { FlipCard } from './FlipCard'
 import { PostcardFront } from './PostcardArt'
 import { DESIGNS, LIMITS, postcardLink, type Postcard } from './postcard'
 import { audio } from '../../audio/AudioEngine'
+import { track } from '../../analytics/analytics'
 
 const ease = [0.22, 0.7, 0.2, 1] as const
 
@@ -47,6 +48,7 @@ export default function PostOffice() {
     try {
       await navigator.clipboard.writeText(text)
       audio.stamp()
+      track('share_postcard', { design: card.design, method: what })
       setStatus(what)
     } catch {
       window.prompt('Copy your postcard:', text)
