@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { useLabel, useLabels } from './labels'
+import { labelActions, useLabel, useLabels } from './labels'
 import * as THREE from 'three'
 import { LOCATIONS, locationRotation, type LocationDef } from '../data/locations'
 import { useVillage } from '../store/useVillage'
@@ -27,6 +27,18 @@ function InteractiveBuilding({ loc }: { loc: LocationDef }) {
   useEffect(() => {
     useLabels.getState().patch(`loc:${loc.id}`, { hover: hovered && active })
   }, [hovered, active, loc.id])
+  // touch devices: the name tag itself is a button
+  useEffect(() => {
+    const id = `loc:${loc.id}`
+    labelActions.set(id, () => {
+      if (useVillage.getState().phase !== 'explore' || useVillage.getState().focused) return
+      audio.select(loc.id)
+      useVillage.getState().focus(loc.id)
+    })
+    return () => {
+      labelActions.delete(id)
+    }
+  }, [loc.id])
 
   const onOver = (e: ThreeEvent<PointerEvent>) => {
     if (!active) return

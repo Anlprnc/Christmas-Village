@@ -192,7 +192,7 @@ function TopBar() {
     }
   }, [])
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between p-4 sm:p-6">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-start justify-between p-4 pt-[max(1rem,env(safe-area-inset-top))] sm:p-6">
       <button
         type="button"
         onClick={() => useVillage.getState().clearFocus()}
@@ -265,7 +265,7 @@ function Hint() {
   if (focused) text = null
   else if (hovered) text = `${touch ? 'Tap' : 'Click'} to visit ${LOCATION_MAP[hovered].name}`
   else if (showIntroHint)
-    text = touch ? 'Drag to look around · Pinch to zoom · Tap a building' : 'Drag to look around · Scroll to zoom · Click a building to visit'
+    text = touch ? 'Drag to look around · Pinch to zoom · Tap a name to visit' : 'Drag to look around · Scroll to zoom · Click a building to visit'
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
       <AnimatePresence mode="wait">

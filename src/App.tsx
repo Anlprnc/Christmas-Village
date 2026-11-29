@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion'
 import { useVillage } from './store/useVillage'
 import { LiveAnnouncer } from './ui/A11y'
 import { LabelLayer } from './scene/labels'
+import { useTouchUI } from './utils/useTouchUI'
 import { hasWebGL } from './utils/device'
 import { Intro } from './ui/Intro'
 import { HUD } from './ui/HUD'
@@ -19,6 +20,8 @@ const VillageScene = lazy(() => import('./scene/VillageScene').then((m) => ({ de
 export default function App() {
   const webgl = useMemo(hasWebGL, [])
   const reducedMotion = useVillage((s) => s.reducedMotion)
+  const touch = useTouchUI()
+  const browsing = useVillage((s) => s.phase === 'explore' && !s.focused)
   if (!webgl) return <Fallback />
   return (
     <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
@@ -27,7 +30,7 @@ export default function App() {
         <VillageScene />
       </Suspense>
       <div className="pointer-events-none fixed inset-0 z-10">
-        <LabelLayer scope="village" />
+        <LabelLayer scope="village" touch={touch} showAll={browsing} />
       </div>
       <Intro />
       <HUD />

@@ -1,8 +1,8 @@
-import { type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { audio } from '../../audio/AudioEngine'
-import { useLabel, useLabels } from '../../scene/labels'
+import { labelActions, useLabel, useLabels } from '../../scene/labels'
 
 const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
 
@@ -37,6 +37,15 @@ export function Hotspot({
     always: true,
   })
   const hover = (v: boolean) => useLabels.getState().patch(id, { hover: v })
+  // keep the latest handler reachable from the DOM label / touch bar
+  const select = useRef(onSelect)
+  select.current = onSelect
+  useEffect(() => {
+    labelActions.set(id, () => select.current())
+    return () => {
+      labelActions.delete(id)
+    }
+  }, [id])
   return (
     <group position={position}>
       <mesh

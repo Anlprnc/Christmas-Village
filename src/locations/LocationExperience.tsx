@@ -18,7 +18,7 @@ export function stepOutside() {
 /** Header shared by every interior: where you are, and the way back out. */
 export function ExperienceHeader({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
   return (
-    <header className="relative z-10 flex items-start justify-between gap-4 p-5 sm:p-8">
+    <header className="relative z-10 flex items-start justify-between gap-4 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:p-8">
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-gold/90">{kicker}</p>
         <h2 className="mt-1.5 font-serif text-[30px] font-medium leading-none text-snow sm:text-[42px]">{title}</h2>

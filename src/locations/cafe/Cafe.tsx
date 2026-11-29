@@ -153,7 +153,7 @@ export default function Cafe() {
 
   return (
     <div className="absolute inset-0">
-      <InteriorCanvas view={CAFE_VIEW} background="#120c0a">
+      <InteriorCanvas view={CAFE_VIEW} background="#120c0a" hotspotBar={false}>
         <CafeInterior
           fireBoost={fireBoost}
           orders={orders}
@@ -189,7 +189,7 @@ export default function Cafe() {
         {toast && (
           <motion.p
             key={toast}
-            className="pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto w-fit max-w-[90%] rounded-full bg-black/45 px-5 py-2.5 text-center font-serif text-lg italic text-snow/90 backdrop-blur"
+            className="pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto max-sm:bottom-[8.75rem] w-fit max-w-[90%] rounded-full bg-black/45 px-5 py-2.5 text-center font-serif text-lg italic text-snow/90 backdrop-blur"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}

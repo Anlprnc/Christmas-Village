@@ -1,11 +1,13 @@
-import { Suspense, useEffect, type ReactNode } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Suspense, useEffect, useRef, type ReactNode } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import { OrbitControls } from '@react-three/drei'
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import * as THREE from 'three'
 import { useVillage } from '../../store/useVillage'
-import { LabelLayer } from '../../scene/labels'
+import { HotspotBar, LabelLayer, useFaceRequest } from '../../scene/labels'
+import { useTouchUI } from '../../utils/useTouchUI'
 import { LabelProjector } from '../../scene/LabelProjector'
 
 export interface InteriorView {
@@ -31,11 +33,48 @@ function ResponsiveFov({ base }: { base: number }) {
   return null
 }
 
+/** Turn the seated camera towards a requested point (within the room's look-around range). */
+function FaceRequests({ minAz, maxAz }: { minAz: number; maxAz: number }) {
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null
+  const nonce = useFaceRequest((s) => s.nonce)
+  const mountNonce = useRef(nonce)
+  const want = useRef<number | null>(null)
+  useEffect(() => {
+    const p = useFaceRequest.getState().point
+    if (nonce === mountNonce.current || !p || !controls) return
+    const t = controls.target
+    want.current = Math.min(maxAz, Math.max(minAz, Math.atan2(t.x - p[0], t.z - p[2])))
+  }, [nonce, controls, minAz, maxAz])
+  useFrame((_, dt) => {
+    if (want.current === null || !controls) return
+    const cur = controls.getAzimuthalAngle()
+    const d = want.current - cur
+    if (Math.abs(d) < 0.004) {
+      want.current = null
+      return
+    }
+    controls.setAzimuthalAngle(cur + d * Math.min(1, dt * 4))
+  })
+  return null
+}
+
 /**
  * A self-contained 3D room. The camera stays seated and the visitor looks around
  * by dragging — no walking through walls, no getting lost.
  */
-export function InteriorCanvas({ view, background, children }: { view: InteriorView; background: string; children: ReactNode }) {
+export function InteriorCanvas({
+  view,
+  background,
+  children,
+  hotspotBar = true,
+}: {
+  view: InteriorView
+  background: string
+  children: ReactNode
+  /** on touch devices, show a row of the room's hotspots (off where the page has its own buttons) */
+  hotspotBar?: boolean
+}) {
+  const touch = useTouchUI()
   const quality = useVillage((s) => s.quality)
   const high = quality === 'high'
   const az = view.azimuth ?? 1.1
@@ -53,6 +92,7 @@ export function InteriorCanvas({ view, background, children }: { view: InteriorV
       <color attach="background" args={[background]} />
       <ResponsiveFov base={view.fov ?? 50} />
       <LabelProjector scope="interior" />
+      <FaceRequests minAz={start - az} maxAz={start + az} />
       <Suspense fallback={null}>{children}</Suspense>
       <OrbitControls
         makeDefault
@@ -77,7 +117,8 @@ export function InteriorCanvas({ view, background, children }: { view: InteriorV
         </EffectComposer>
       )}
     </Canvas>
-    <LabelLayer scope="interior" />
+    <LabelLayer scope="interior" touch={touch} />
+    {touch && hotspotBar && <HotspotBar />}
     </>
   )
 }

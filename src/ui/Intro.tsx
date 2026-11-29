@@ -48,7 +48,7 @@ export function Intro() {
             <SnowCanvas reduced={reduced} />
 
             <motion.div
-              className="relative mb-7 text-gold"
+              className="relative mb-7 text-gold short:mb-3"
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               transition={{ duration: 1.6 * d, delay: 0.3 * d, ease }}
@@ -68,7 +68,7 @@ export function Intro() {
             </motion.h1>
 
             <motion.div
-              className="my-6 h-px w-24 bg-gradient-to-r from-transparent via-gold/70 to-transparent"
+              className="my-6 h-px w-24 short:my-3 bg-gradient-to-r from-transparent via-gold/70 to-transparent"
               initial={{ scaleX: 0, opacity: 0 }}
               animate={{ scaleX: 1, opacity: 1 }}
               transition={{ duration: 1.4 * d, delay: 1.8 * d, ease }}
@@ -86,7 +86,7 @@ export function Intro() {
             <motion.button
               type="button"
               onClick={enter}
-              className="cv-focus group relative isolate mt-14 overflow-hidden rounded-full border border-gold/50 px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.32em] text-snow transition-colors duration-500 hover:border-gold hover:text-midnight"
+              className="cv-focus group relative isolate mt-14 short:mt-6 overflow-hidden rounded-full border border-gold/50 px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.32em] text-snow transition-colors duration-500 hover:border-gold hover:text-midnight"
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1.2 * d, delay: 3.0 * d, ease }}
@@ -97,7 +97,7 @@ export function Intro() {
             </motion.button>
 
             <motion.p
-              className="absolute bottom-8 text-[11px] tracking-[0.2em] text-snow/40 uppercase"
+              className="absolute bottom-8 text-[11px] tracking-[0.2em] text-snow/40 uppercase short:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 1.5 * d, delay: 3.8 * d }}

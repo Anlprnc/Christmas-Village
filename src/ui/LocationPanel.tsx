@@ -61,23 +61,23 @@ export function LocationPanel() {
         <motion.aside
           key={loc.id}
           aria-label={loc.name}
-          className="cv-glass fixed z-20 flex flex-col rounded-3xl p-6 max-sm:inset-x-3 max-sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:top-1/2 sm:w-[380px] sm:-translate-y-1/2 sm:p-9"
+          className="cv-glass cv-scroll fixed z-20 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-y-auto rounded-3xl p-6 short:p-5 max-sm:inset-x-3 max-sm:bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:right-6 sm:top-1/2 sm:w-[380px] sm:-translate-y-1/2 sm:p-9 sm:short:top-[4.75rem] sm:short:max-h-[calc(100dvh-5.5rem)] sm:short:translate-y-0 sm:short:p-6"
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 16, transition: { duration: 0.35 } }}
           transition={{ duration: 0.8, ease }}
         >
           <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold/90">{loc.kicker}</span>
-          <h2 className="mt-2 font-serif text-[30px] font-medium leading-[1.05] text-snow sm:mt-3 sm:text-[40px]">{loc.name}</h2>
-          <div className="my-3 flex items-center gap-3 text-gold/60 sm:my-5" aria-hidden>
+          <h2 className="mt-2 font-serif text-[30px] font-medium leading-[1.05] text-snow sm:mt-3 sm:text-[40px] short:!text-[26px]">{loc.name}</h2>
+          <div className="my-3 flex items-center gap-3 text-gold/60 sm:my-5 short:hidden" aria-hidden>
             <span className="h-px w-10 bg-gold/50" />
             <svg width="9" height="9" viewBox="0 0 10 10">
               <path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor" />
             </svg>
             <span className="h-px w-10 bg-gold/50" />
           </div>
-          <p className="font-serif text-[17px] leading-relaxed text-snow/80 sm:text-[19px]">{loc.description}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8">
+          <p className="font-serif text-[17px] leading-relaxed text-snow/80 sm:text-[19px] short:mt-2 short:!text-[15px] short:leading-snug">{loc.description}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8 short:!mt-4">
             {exp ? (
               <button
                 type="button"
@@ -130,7 +130,7 @@ export function TreeMessage() {
             The Great Tree
           </motion.span>
           <motion.p
-            className="mt-4 max-w-2xl font-serif text-[28px] font-medium italic leading-snug text-snow sm:text-[40px]"
+            className="mt-4 max-w-2xl font-serif text-[28px] font-medium italic leading-snug text-snow short:text-[22px] sm:text-[40px] sm:short:text-[24px]"
             style={{ textShadow: '0 2px 30px rgba(0,0,0,0.6)' }}
             initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}

@@ -50,7 +50,7 @@ export default function Lake() {
 
   return (
     <div className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5 sm:p-8">
+      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:p-8">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-gold/90">A quiet place under the stars</p>
           <h2 className="mt-1.5 font-serif text-[30px] font-medium leading-none text-snow [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] sm:text-[42px]">The Frozen Lake</h2>

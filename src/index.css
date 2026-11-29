@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* landscape phones and other short viewports */
+@custom-variant short (@media (max-height: 520px));
+
 @theme {
   --color-pine: #14291f;
   --color-burgundy: #702e32;
@@ -265,4 +268,50 @@ body,
 .cv-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(214, 173, 105, 0.3) transparent;
+}
+
+/* touch devices --------------------------------------------------------- */
+.cv-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 12px 6px 10px;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: rgba(10, 17, 28, 0.66);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--hairline);
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--color-snow);
+  transform: translateX(0);
+  animation: cv-label-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.cv-tag:active {
+  background: rgba(214, 173, 105, 0.25);
+}
+button,
+a,
+[role='button'] {
+  /* no 300ms double-tap-zoom delay on buttons */
+  touch-action: manipulation;
+}
+.cv-canvas,
+.cv-no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  /* comfortable finger-sized controls */
+  .cv-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .cv-chip {
+    min-height: 40px;
+  }
 }
