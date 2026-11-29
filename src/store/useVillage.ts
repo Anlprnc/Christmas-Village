@@ -36,6 +36,9 @@ function loadBaubles(): Bauble[] {
 
 interface VillageState {
   phase: Phase
+  /** the 3D village has loaded and its shaders are compiled */
+  sceneReady: boolean
+  setSceneReady: (v: boolean) => void
   time: TimeMode
   hovered: LocationId | null
   focused: LocationId | null
@@ -84,6 +87,8 @@ interface VillageState {
 
 export const useVillage = create<VillageState>((set) => ({
   phase: 'intro',
+  sceneReady: false,
+  setSceneReady: (sceneReady) => set({ sceneReady }),
   time: 'night',
   hovered: null,
   focused: null,

@@ -1,10 +1,12 @@
-import { Suspense, type ReactNode } from 'react'
-import { Canvas } from '@react-three/fiber'
+import { Suspense, useEffect, type ReactNode } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
 import * as THREE from 'three'
 import { useVillage } from '../../store/useVillage'
+import { LabelLayer } from '../../scene/labels'
+import { LabelProjector } from '../../scene/LabelProjector'
 
 export interface InteriorView {
   position: [number, number, number]
@@ -18,6 +20,17 @@ export interface InteriorView {
   fov?: number
 }
 
+/** On tall screens, widen the lens so the room still reads, rather than stepping back through a wall. */
+function ResponsiveFov({ base }: { base: number }) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera
+  const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
+  useEffect(() => {
+    camera.fov = aspect >= 1 ? base : Math.min(base * (1 + (1 - aspect) * 0.75), 80)
+    camera.updateProjectionMatrix()
+  }, [aspect, base, camera])
+  return null
+}
+
 /**
  * A self-contained 3D room. The camera stays seated and the visitor looks around
  * by dragging — no walking through walls, no getting lost.
@@ -29,6 +42,7 @@ export function InteriorCanvas({ view, background, children }: { view: InteriorV
   // azimuth of the starting position around the target
   const start = Math.atan2(view.position[0] - view.target[0], view.position[2] - view.target[2])
   return (
+    <>
     <Canvas
       className="!absolute inset-0"
       dpr={high ? [1, 1.75] : [0.8, 1.25]}
@@ -37,6 +51,8 @@ export function InteriorCanvas({ view, background, children }: { view: InteriorV
       onCreated={({ gl }) => (gl.toneMappingExposure = 1.05)}
     >
       <color attach="background" args={[background]} />
+      <ResponsiveFov base={view.fov ?? 50} />
+      <LabelProjector scope="interior" />
       <Suspense fallback={null}>{children}</Suspense>
       <OrbitControls
         makeDefault
@@ -61,5 +77,7 @@ export function InteriorCanvas({ view, background, children }: { view: InteriorV
         </EffectComposer>
       )}
     </Canvas>
+    <LabelLayer scope="interior" />
+    </>
   )
 }

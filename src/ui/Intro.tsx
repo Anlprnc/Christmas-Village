@@ -10,6 +10,7 @@ const ease = [0.22, 0.7, 0.2, 1] as const
 export function Intro() {
   const phase = useVillage((s) => s.phase)
   const reduced = useVillage((s) => s.reducedMotion)
+  const ready = useVillage((s) => s.sceneReady)
 
   const enter = () => {
     audio.start()
@@ -21,7 +22,8 @@ export function Intro() {
   useEffect(() => {
     if (phase !== 'intro') return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') enter()
+      // ignore Enter while another dialog (e.g. a received postcard) is on top
+      if (e.key === 'Enter' && !document.querySelector('[role="dialog"]')) enter()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -57,8 +59,8 @@ export function Intro() {
 
             <motion.h1
               className="font-serif font-medium text-snow"
-              style={{ fontSize: 'clamp(2.6rem, 9vw, 6.4rem)', letterSpacing: '0.16em', lineHeight: 1, paddingLeft: '0.16em' }}
-              initial={{ opacity: 0, letterSpacing: '0.34em', filter: 'blur(8px)' }}
+              style={{ fontSize: 'clamp(1.6rem, 7.2vw, 6.4rem)', letterSpacing: '0.16em', lineHeight: 1, paddingLeft: '0.16em' }}
+              initial={{ opacity: 0, letterSpacing: '0.24em', filter: 'blur(8px)' }}
               animate={{ opacity: 1, letterSpacing: '0.16em', filter: 'blur(0px)' }}
               transition={{ duration: 2.6 * d, delay: 0.6 * d, ease }}
             >
@@ -100,7 +102,12 @@ export function Intro() {
               animate={{ opacity: 1 }}
               transition={{ duration: 1.5 * d, delay: 3.8 * d }}
             >
-              Best with sound · gentle and quiet
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span key={ready ? 'ready' : 'loading'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-2">
+                  {!ready && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold/80" aria-hidden />}
+                  {ready ? 'Best with sound · gentle and quiet' : 'Lighting the lamps…'}
+                </motion.span>
+              </AnimatePresence>
             </motion.p>
           </motion.div>
         )}

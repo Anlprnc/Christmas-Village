@@ -1,6 +1,6 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
-import { Html } from '@react-three/drei'
+import { useLabel, useLabels } from './labels'
 import * as THREE from 'three'
 import { LOCATIONS, locationRotation, type LocationDef } from '../data/locations'
 import { useVillage } from '../store/useVillage'
@@ -16,6 +16,17 @@ function InteractiveBuilding({ loc }: { loc: LocationDef }) {
   const phase = useVillage((s) => s.phase)
   const ry = locationRotation(loc)
   const active = phase === 'explore' && !focused
+  useLabel({
+    id: `loc:${loc.id}`,
+    scope: 'village',
+    position: [loc.position[0], loc.labelHeight, loc.position[2]],
+    title: loc.name,
+    kicker: loc.kicker,
+    always: false,
+  })
+  useEffect(() => {
+    useLabels.getState().patch(`loc:${loc.id}`, { hover: hovered && active })
+  }, [hovered, active, loc.id])
 
   const onOver = (e: ThreeEvent<PointerEvent>) => {
     if (!active) return
@@ -48,21 +59,6 @@ function InteractiveBuilding({ loc }: { loc: LocationDef }) {
       >
         <boxGeometry args={loc.hitbox} />
       </mesh>
-      {hovered && active && (
-        <Html position={[0, loc.labelHeight, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-          <div className="cv-label">
-            <span className="cv-label-kicker">{loc.kicker}</span>
-            <span className="cv-label-name">{loc.name}</span>
-            <span className="cv-label-hint">
-              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden>
-                <circle cx="5" cy="5" r="4" fill="none" stroke="currentColor" />
-                <circle cx="5" cy="5" r="1.6" fill="currentColor" />
-              </svg>
-              Visit
-            </span>
-          </div>
-        </Html>
-      )}
     </group>
   )
 }

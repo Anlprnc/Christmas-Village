@@ -80,3 +80,11 @@ export const Wind = (p: SVGProps<SVGSVGElement>) => (
     <path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h7" />
   </svg>
 )
+
+export const Compass = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+    <path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21" opacity="0.6" />
+  </svg>
+)

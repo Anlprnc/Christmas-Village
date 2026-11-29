@@ -5,14 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    chunkSizeWarningLimit: 1600,
-    rollupOptions: {
-      output: {
-        manualChunks: (id) => {
-          if (id.includes('node_modules/three')) return 'three'
-          if (id.includes('node_modules/@react-three') || id.includes('node_modules/postprocessing')) return 'r3f'
-        },
-      },
-    },
+    // three.js lives in the lazily-loaded village chunk; the title screen doesn't wait for it
+    chunkSizeWarningLimit: 1400,
   },
 })

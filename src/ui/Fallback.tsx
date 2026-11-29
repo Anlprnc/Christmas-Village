@@ -8,7 +8,7 @@ export function Fallback() {
       style={{ background: 'radial-gradient(120% 80% at 50% 110%, #283a56 0%, #0b1422 60%, #070d17 100%)' }}
     >
       <StarMark width={44} height={44} className="mb-6 text-gold" />
-      <h1 className="font-serif text-5xl tracking-[0.16em] text-snow sm:text-6xl">CHRISTMASVILLE</h1>
+      <h1 className="font-serif tracking-[0.16em] text-snow" style={{ fontSize: 'clamp(1.6rem, 7.2vw, 3.75rem)' }}>CHRISTMASVILLE</h1>
       <div className="my-6 h-px w-24 bg-gradient-to-r from-transparent via-gold/70 to-transparent" />
       <p className="font-serif text-2xl italic text-snow/80">Somewhere in the world, it’s always Christmas.</p>
       <p className="mt-10 max-w-md text-sm leading-relaxed text-snow/55">

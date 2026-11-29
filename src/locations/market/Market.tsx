@@ -89,6 +89,7 @@ export default function Market() {
             </motion.button>
           ))}
         </div>
+        <p className="pb-[max(1.25rem,env(safe-area-inset-bottom))] text-center text-[10px] uppercase tracking-[0.22em] text-snow/50 sm:hidden">Swipe along the lane · tap a stall</p>
       </div>
 
       <AnimatePresence>
