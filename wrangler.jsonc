@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers: serves the built site from ./dist as static assets.
+  // Workers Builds runs `npm run build`, then `npx wrangler deploy` with this file.
+  "name": "christmas-village",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // unknown addresses get the "Lost in the snow" 404.html with a real 404 status
+    "not_found_handling": "404-page"
+  }
+}
