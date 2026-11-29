@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion'
 import { useVillage } from './store/useVillage'
 import { LiveAnnouncer } from './ui/A11y'
 import { UiToggle } from './ui/UiToggle'
+import { DeepLink } from './ui/DeepLink'
 import { LabelLayer } from './scene/labels'
 import { useTouchUI } from './utils/useTouchUI'
 import { hasWebGL } from './utils/device'
@@ -43,6 +44,7 @@ export default function App() {
       <AmbientAudio />
       <LiveAnnouncer />
       <UiToggle />
+      <DeepLink />
     </MotionConfig>
   )
 }

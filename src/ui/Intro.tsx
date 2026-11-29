@@ -96,19 +96,27 @@ export function Intro() {
               Enter the village
             </motion.button>
 
-            <motion.p
-              className="absolute bottom-8 text-[11px] tracking-[0.2em] text-snow/40 uppercase short:hidden"
+            <motion.div
+              className="absolute bottom-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col items-center gap-3 short:hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 1.5 * d, delay: 3.8 * d }}
             >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={ready ? 'ready' : 'loading'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-2">
-                  {!ready && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold/80" aria-hidden />}
-                  {ready ? 'Best with sound · gentle and quiet' : 'Lighting the lamps…'}
-                </motion.span>
-              </AnimatePresence>
-            </motion.p>
+              <p className="text-[11px] tracking-[0.2em] text-snow/40 uppercase">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span key={ready ? 'ready' : 'loading'} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-2">
+                    {!ready && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold/80" aria-hidden />}
+                    {ready ? 'Best with sound · gentle and quiet' : 'Lighting the lamps…'}
+                  </motion.span>
+                </AnimatePresence>
+              </p>
+              {/* real pages about the village, for visitors and search engines alike */}
+              <nav aria-label="About Christmasville" className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10px] uppercase tracking-[0.18em]">
+                <a className="cv-focus text-snow/35 transition hover:text-gold" href="/christmas-village/">The Christmas village</a>
+                <a className="cv-focus text-snow/35 transition hover:text-gold" href="/christmas-movies/">Christmas movies</a>
+                <a className="cv-focus text-snow/35 transition hover:text-gold" href="/christmas-postcards/">Christmas postcards</a>
+              </nav>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
