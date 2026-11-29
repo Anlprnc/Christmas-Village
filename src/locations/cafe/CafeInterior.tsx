@@ -15,6 +15,17 @@ const W = 12
 const D = 9
 const H = 4.2
 
+/** The gramophone stands on a little cabinet beside the fireplace, in view from the door. */
+export const GRAMOPHONE: [number, number, number] = [-2.75, 0, -3.95]
+
+/** Where each café interaction lives (for turning the view towards it on phones). */
+export const CAFE_SPOTS = {
+  fire: [0, 1.0, -3.9] as [number, number, number],
+  menu: [5.7, 3.3, -0.9] as [number, number, number],
+  gramophone: [GRAMOPHONE[0], 1.2, GRAMOPHONE[2]] as [number, number, number],
+  note: [-2.6, 0.85, -1.0] as [number, number, number],
+}
+
 export const CAFE_VIEW = {
   position: [0.6, 1.85, 3.5] as [number, number, number],
   target: [0, 1.45, -0.6] as [number, number, number],
@@ -86,7 +97,8 @@ function buildCafe(): Built {
   b.box([0, 0.014, fz + 2.1], [3.1, 0.02, 1.7], '#7a3036')
   b.box([0, 0.016, fz + 2.1], [2.7, 0.02, 1.3], '#5c2328')
   for (const s of [-1, 1]) {
-    b.at([s * 1.85, 0, fz + 2.3], s * -0.7 + Math.PI, () => {
+    // angled in towards the hearth, a little apart, so both seats face the fire
+    b.at([s * 1.8, 0, fz + 2.25], -s * 2.3, () => {
       b.box([0, 0.3, 0], [0.9, 0.36, 0.85], '#6b2a2f')
       b.box([0, 0.52, -0.05], [0.74, 0.12, 0.7], '#7d3238')
       b.box([0, 0.9, -0.38], [0.9, 0.9, 0.18], '#6b2a2f')
@@ -147,8 +159,8 @@ function buildCafe(): Built {
   // chalkboard frame (the board itself is a textured mesh)
   b.box([W / 2 - 0.06, 3.3, -0.9], [0.06, 1.12, 2.86], C.woodDark)
 
-  // --- gramophone in the window corner ---------------------------------
-  b.at([-W / 2 + 0.8, 0, 3.6], 0.6, () => {
+  // --- gramophone on a cabinet beside the fireplace ----------------------
+  b.at(GRAMOPHONE, 0.45, () => {
     b.box([0, 0.42, 0], [0.75, 0.84, 0.6], '#5a3d2b')
     b.box([0, 0.86, 0], [0.8, 0.04, 0.65], '#3a2a20')
     b.box([0, 0.97, 0], [0.55, 0.18, 0.45], '#6b4a34')
@@ -309,7 +321,7 @@ export function CafeInterior({
         <meshStandardMaterial map={board} roughness={0.95} />
       </mesh>
       {/* the gramophone record spins while it plays */}
-      <mesh ref={disc} position={[-W / 2 + 0.8, 1.085, 3.6]} raycast={() => null}>
+      <mesh ref={disc} position={[GRAMOPHONE[0], 1.085, GRAMOPHONE[2]]} raycast={() => null}>
         <cylinderGeometry args={[0.19, 0.19, 0.012, 32]} />
         <meshStandardMaterial color="#111" roughness={0.3} metalness={0.4} />
       </mesh>
@@ -317,7 +329,7 @@ export function CafeInterior({
 
       <Hotspot position={[0, 0.9, -D / 2 + 0.7]} size={[1.9, 1.4, 0.9]} label="The fireplace" hint="Stoke the fire" onSelect={onFire} />
       <Hotspot position={[W / 2 - 0.3, 3.3, -0.9]} size={[0.4, 1.1, 2.8]} label="Hot chocolate menu" hint="Open" onSelect={onMenu} labelOffset={0.15} />
-      <Hotspot position={[-W / 2 + 0.8, 1.2, 3.6]} size={[0.9, 1.0, 0.9]} label="Gramophone" hint={gramophoneOn ? 'Lift the needle' : 'Play a record'} onSelect={onGramophone} />
+      <Hotspot position={[GRAMOPHONE[0], 1.2, GRAMOPHONE[2]]} size={[0.9, 1.0, 0.9]} label="Gramophone" hint={gramophoneOn ? 'Lift the needle' : 'Play a record'} onSelect={onGramophone} />
       <Hotspot position={[-2.6, 0.85, -1.0]} size={[0.6, 0.2, 0.6]} label="A folded note" hint="Read" onSelect={onNote} labelOffset={0.25}>
         <mesh position={[0.18, -0.07, 0.18]} rotation={[-Math.PI / 2, 0, 0.5]} raycast={() => null}>
           <planeGeometry args={[0.24, 0.17]} />

@@ -7,6 +7,8 @@
  * browser autoplay rules.
  */
 
+import { RECORDS, chordNotes } from './records'
+
 type Bus = 'music' | 'ambient' | 'sfx'
 
 const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12)
@@ -32,6 +34,12 @@ class AudioEngine {
   private noise!: AudioBuffer
   private timers: number[] = []
   private beat = 0
+  /** the village music box rests while the café gramophone plays */
+  private mainPaused = false
+  private record = 0
+  private recordTimer: number | null = null
+  /** called whenever the gramophone moves to another record */
+  onRecord: ((index: number) => void) | null = null
   private nextBeatTime = 0
   private musicOn = true
   private ambientOn = true
@@ -267,6 +275,10 @@ class AudioEngine {
     const box: [number, number][] = [[1, 1], [2, 0.32], [4.02, 0.12], [5.4, 0.05]]
     const tick = () => {
       if (!this.ctx) return
+      if (this.mainPaused) {
+        this.nextBeatTime = this.ctx.currentTime + 0.6
+        return
+      }
       while (this.nextBeatTime < this.ctx.currentTime + 0.4) {
         const b = this.beat
         const at = this.nextBeatTime
@@ -438,12 +450,17 @@ class AudioEngine {
     window.setTimeout(() => (this.fireLevel = 1), 2500)
   }
 
-  /** Gramophone: muffles the music bus and lays vinyl crackle over it. */
-  gramophone(on: boolean) {
+  /**
+   * Gramophone: the village music box rests, a record plays on an old parlour
+   * piano, muffled and crackling. Records advance on their own.
+   */
+  gramophone(on: boolean, record = this.record) {
     if (!this.ctx) return
     const ctx = this.ctx
-    this.musicFilter.frequency.setTargetAtTime(on ? 2400 : 20000, ctx.currentTime, 0.4)
+    this.musicFilter.frequency.setTargetAtTime(on ? 2600 : 20000, ctx.currentTime, 0.4)
     this.stopLoop('vinyl')
+    this.stopRecord()
+    this.mainPaused = on
     if (!on) return
     let alive = true
     const tick = () => {
@@ -453,6 +470,69 @@ class AudioEngine {
     }
     tick()
     this.loops.set('vinyl', () => (alive = false))
+    this.playRecord(record)
+  }
+
+  get currentRecord() {
+    return this.record
+  }
+
+  /** Drop the needle on a record (by index into RECORDS). */
+  playRecord(index: number) {
+    if (!this.ctx) return
+    this.stopRecord()
+    const ctx = this.ctx
+    const rec = RECORDS[((index % RECORDS.length) + RECORDS.length) % RECORDS.length]
+    this.record = RECORDS.indexOf(rec)
+    this.onRecord?.(this.record)
+    const spb = 60 / rec.bpm
+    const start = ctx.currentTime + 0.9
+    const pickup = rec.pickup ?? 0
+    const piano: [number, number][] = [[1, 1], [2, 0.42], [3, 0.16], [4.01, 0.07], [5.02, 0.03]]
+
+    // build the whole score up front: melody + "oom-pah" accompaniment
+    const events: { t: number; f: () => void }[] = []
+    let t = 0
+    for (const [n, d] of rec.melody) {
+      const at = t
+      if (n) events.push({ t: at, f: () => this.tone(midi(n + 12), start + at * spb, { bus: 'music', gain: 0.06, decay: Math.min(3.2, d * spb * 1.8 + 0.5), partials: piano, reverb: 0.45 }) })
+      t += d
+    }
+    const end = t
+    rec.chords.forEach((c, bar) => {
+      const [root, third, fifth] = chordNotes(c)
+      for (let beat = 0; beat < rec.bar; beat++) {
+        const at = pickup + bar * rec.bar + beat
+        const strong = beat === 0 || (rec.bar === 4 && beat === 2)
+        if (strong) {
+          events.push({ t: at, f: () => this.tone(midi(root - 12), start + at * spb, { bus: 'music', gain: 0.045, decay: spb * 1.6, partials: piano, reverb: 0.3 }) })
+        } else if (rec.bar === 6 ? beat === 3 : true) {
+          events.push({
+            t: at,
+            f: () => [third, fifth, root + 12].forEach((n) => this.tone(midi(n), start + at * spb, { bus: 'music', gain: 0.014, decay: spb * 0.9, partials: piano, reverb: 0.3 })),
+          })
+        }
+      }
+    })
+    events.sort((a, b) => a.t - b.t)
+
+    // schedule a little ahead of time, like a real sequencer
+    let k = 0
+    const timer = window.setInterval(() => {
+      if (!this.ctx) return
+      const horizon = (this.ctx.currentTime + 0.5 - start) / spb
+      while (k < events.length && events[k].t <= horizon) events[k++].f()
+      if ((this.ctx.currentTime - start) / spb > end + 3 / spb + 2) {
+        // a short pause between records, then the next one
+        this.playRecord(this.record + 1)
+      }
+    }, 100)
+    this.recordTimer = timer
+  }
+
+  private stopRecord() {
+    if (this.recordTimer !== null) window.clearInterval(this.recordTimer)
+    this.recordTimer = null
   }
 
   /** Cinema projector: a soft mechanical flutter. */
@@ -477,6 +557,8 @@ class AudioEngine {
 
   stopAllLoops() {
     for (const name of [...this.loops.keys()]) this.stopLoop(name)
+    this.stopRecord()
+    this.mainPaused = false
     if (this.ctx) this.musicFilter.frequency.setTargetAtTime(20000, this.ctx.currentTime, 0.3)
   }
 

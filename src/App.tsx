@@ -1,4 +1,9 @@
 import { lazy, Suspense, useMemo } from 'react'
+import { MotionConfig } from 'framer-motion'
+import { useVillage } from './store/useVillage'
+import { LiveAnnouncer } from './ui/A11y'
+import { LabelLayer } from './scene/labels'
+import { useTouchUI } from './utils/useTouchUI'
 import { hasWebGL } from './utils/device'
 import { Intro } from './ui/Intro'
 import { HUD } from './ui/HUD'
@@ -14,12 +19,19 @@ const VillageScene = lazy(() => import('./scene/VillageScene').then((m) => ({ de
 
 export default function App() {
   const webgl = useMemo(hasWebGL, [])
+  const reducedMotion = useVillage((s) => s.reducedMotion)
+  const touch = useTouchUI()
+  const browsing = useVillage((s) => s.phase === 'explore' && !s.focused)
   if (!webgl) return <Fallback />
   return (
-    <>
+    <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
+      <h1 className="sr-only">Christmasville, an interactive 3D Christmas village</h1>
       <Suspense fallback={null}>
         <VillageScene />
       </Suspense>
+      <div className="pointer-events-none fixed inset-0 z-10">
+        <LabelLayer scope="village" touch={touch} showAll={browsing} />
+      </div>
       <Intro />
       <HUD />
       <LocationPanel />
@@ -28,6 +40,7 @@ export default function App() {
       <ReceivedPostcard />
       <SecretToast />
       <AmbientAudio />
-    </>
+      <LiveAnnouncer />
+    </MotionConfig>
   )
 }

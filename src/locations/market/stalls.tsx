@@ -103,10 +103,12 @@ export function MulledWine() {
       <p className="font-serif text-lg italic text-snow/75">Wrap your hands around the mug, and hold, until the cold lets go.</p>
       <button
         type="button"
-        className="cv-focus relative mt-6 h-56 w-56 touch-none select-none rounded-full"
+        className="cv-focus cv-no-callout relative mt-6 h-56 w-56 touch-none select-none rounded-full"
         onPointerDown={hold(true)}
         onPointerUp={hold(false)}
         onPointerLeave={hold(false)}
+        onPointerCancel={hold(false)}
+        onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => e.key === ' ' && (holding.current = true)}
         onKeyUp={() => (holding.current = false)}
         aria-label="Hold to warm your hands"

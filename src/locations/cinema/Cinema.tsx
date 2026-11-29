@@ -80,11 +80,11 @@ export default function Cinema() {
     >
       {/* velvet curtains */}
       <div
-        className="pointer-events-none fixed inset-y-0 left-0 w-[9vw] min-w-10 opacity-90"
+        className="pointer-events-none fixed inset-y-0 left-0 w-[9vw] min-w-10 opacity-90 max-sm:hidden"
         style={{ background: 'repeating-linear-gradient(90deg, #4a1218 0 14px, #6a1c24 14px 26px, #3a0e14 26px 40px)', boxShadow: '20px 0 50px rgba(0,0,0,0.6)' }}
       />
       <div
-        className="pointer-events-none fixed inset-y-0 right-0 w-[9vw] min-w-10 opacity-90"
+        className="pointer-events-none fixed inset-y-0 right-0 w-[9vw] min-w-10 opacity-90 max-sm:hidden"
         style={{ background: 'repeating-linear-gradient(90deg, #3a0e14 0 14px, #6a1c24 14px 26px, #4a1218 26px 40px)', boxShadow: '-20px 0 50px rgba(0,0,0,0.6)' }}
       />
       {/* the projector beam */}
@@ -93,7 +93,7 @@ export default function Cinema() {
         style={{ background: 'conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(255,230,190,0.07) 175deg, rgba(255,230,190,0.1) 180deg, rgba(255,230,190,0.07) 185deg, transparent 200deg)' }}
       />
 
-      <div className="relative mx-auto max-w-6xl px-[11vw] sm:px-[10vw] xl:px-0">
+      <div className="relative mx-auto max-w-6xl sm:px-[10vw] xl:px-0">
         <ExperienceHeader kicker="Tonight’s festive screenings" title="Lumière Cinema" />
 
         {/* featured film */}

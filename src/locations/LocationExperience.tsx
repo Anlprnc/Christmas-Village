@@ -1,4 +1,4 @@
-import { Suspense, useEffect, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useVillage } from '../store/useVillage'
 import { LOCATION_MAP } from '../data/locations'
@@ -18,7 +18,7 @@ export function stepOutside() {
 /** Header shared by every interior: where you are, and the way back out. */
 export function ExperienceHeader({ kicker, title, children }: { kicker: string; title: string; children?: ReactNode }) {
   return (
-    <header className="relative z-10 flex items-start justify-between gap-4 p-5 sm:p-8">
+    <header className="relative z-10 flex items-start justify-between gap-4 p-5 pt-[max(1.25rem,env(safe-area-inset-top))] sm:p-8">
       <div>
         <p className="text-[10px] font-semibold uppercase tracking-[0.26em] text-gold/90">{kicker}</p>
         <h2 className="mt-1.5 font-serif text-[30px] font-medium leading-none text-snow sm:text-[42px]">{title}</h2>
@@ -55,6 +55,13 @@ export function LocationExperience() {
   const inside = useVillage((s) => s.inside)
   const exp = focused ? EXPERIENCES[focused] : undefined
   const open = !!(inside && exp)
+  const box = useRef<HTMLDivElement>(null)
+  // move keyboard focus into the experience when it opens
+  useEffect(() => {
+    if (!open) return
+    const t = window.setTimeout(() => box.current?.focus({ preventScroll: true }), 50)
+    return () => window.clearTimeout(t)
+  }, [open, focused])
 
   useEffect(() => {
     if (!open) return
@@ -76,7 +83,9 @@ export function LocationExperience() {
       {open && (
         <motion.div
           key={focused}
-          className={exp.mode === 'overlay' ? 'fixed inset-0 z-30 overflow-hidden bg-[#0b1422]' : 'pointer-events-none fixed inset-0 z-30'}
+          ref={box}
+          tabIndex={-1}
+          className={`outline-none ${exp.mode === 'overlay' ? 'fixed inset-0 z-30 overflow-hidden bg-[#0b1422]' : 'pointer-events-none fixed inset-0 z-30'}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.5 } }}

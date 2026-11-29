@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { InteriorCanvas } from '../shared/InteriorCanvas'
 import { ExperienceHeader } from '../LocationExperience'
-import { CafeInterior, CAFE_VIEW } from './CafeInterior'
+import { CafeInterior, CAFE_SPOTS, CAFE_VIEW } from './CafeInterior'
+import { RECORDS } from '../../audio/records'
+import { useFaceRequest } from '../../scene/labels'
+import { useTouchUI } from '../../utils/useTouchUI'
 import { MENU, SEASONAL_NOTES, type Drink } from './menu'
 import { audio } from '../../audio/AudioEngine'
 import { useVillage } from '../../store/useVillage'
@@ -108,7 +111,18 @@ export default function Cafe() {
   const [gramophone, setGramophone] = useState(false)
   const [orders, setOrders] = useState<string[]>([])
   const [toast, setToast] = useState<string | null>(null)
+  const [record, setRecord] = useState(() => audio.currentRecord)
   const noteIdx = useRef(0)
+  const touch = useTouchUI()
+  /** on phones & tablets, turn the view towards what you picked (a narrow screen can't see the whole room) */
+  const face = (spot: keyof typeof CAFE_SPOTS) => touch && useFaceRequest.getState().face(CAFE_SPOTS[spot])
+
+  useEffect(() => {
+    audio.onRecord = setRecord
+    return () => {
+      audio.onRecord = null
+    }
+  }, [])
 
   useEffect(() => {
     audio.fire(true)
@@ -132,11 +146,15 @@ export default function Cafe() {
   const toggleGramophone = () => {
     const on = !gramophone
     setGramophone(on)
+    if (on && !audio.started) {
+      audio.start()
+      useVillage.getState().setAudioStarted(true)
+    } else if (on) audio.start() // resumes a suspended context
     audio.gramophone(on)
     if (on) {
       const s = useVillage.getState()
       if (!s.musicOn) s.setMusicOn(true)
-      setToast('The needle drops. A crackly old carol fills the room.')
+      setToast('The needle drops. A crackly old record fills the room.')
     }
   }
   const order = (d: Drink) => {
@@ -153,7 +171,7 @@ export default function Cafe() {
 
   return (
     <div className="absolute inset-0">
-      <InteriorCanvas view={CAFE_VIEW} background="#120c0a">
+      <InteriorCanvas view={CAFE_VIEW} background="#120c0a" hotspotBar={false}>
         <CafeInterior
           fireBoost={fireBoost}
           orders={orders}
@@ -171,25 +189,57 @@ export default function Cafe() {
       </div>
 
       <div className="absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-center gap-2 px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-7">
-        <button type="button" className="cv-chip cv-focus" onClick={() => setMenu(true)} aria-pressed={menu}>
+        <button type="button" className="cv-chip cv-focus" onClick={() => (face('menu'), setMenu(true))} aria-pressed={menu}>
           Menu
         </button>
-        <button type="button" className="cv-chip cv-focus" onClick={toggleGramophone} aria-pressed={gramophone}>
+        <button type="button" className="cv-chip cv-focus" onClick={() => (face('gramophone'), toggleGramophone())} aria-pressed={gramophone}>
           {gramophone ? 'Gramophone · playing' : 'Gramophone'}
         </button>
-        <button type="button" className="cv-chip cv-focus" onClick={stoke}>
+        <button type="button" className="cv-chip cv-focus" onClick={() => (face('fire'), stoke())}>
           Stoke the fire
         </button>
-        <button type="button" className="cv-chip cv-focus" onClick={readNote}>
+        <button type="button" className="cv-chip cv-focus" onClick={() => (face('note'), readNote())}>
           Read the note
         </button>
       </div>
+
+      {/* the record on the turntable */}
+      <AnimatePresence>
+        {gramophone && (
+          <motion.div
+            className="cv-sheet absolute right-4 top-[6.5rem] z-10 flex w-[min(19rem,calc(100%-2rem))] items-center gap-3 rounded-2xl p-3 pr-2 sm:right-8 sm:top-32"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.4 }}
+            role="group"
+            aria-label="Gramophone"
+          >
+            <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#111] shadow-inner motion-safe:animate-[spin_3s_linear_infinite]" aria-hidden>
+              <span className="absolute inset-1.5 rounded-full border border-white/5" />
+              <span className="absolute inset-3 rounded-full border border-white/5" />
+              <span className="h-3.5 w-3.5 rounded-full bg-burgundy ring-2 ring-gold/60" />
+            </span>
+            <div className="min-w-0 flex-1" aria-live="polite">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.22em] text-gold/90">Now playing</p>
+              <p className="truncate font-serif text-[17px] leading-tight text-snow">{RECORDS[record].title}</p>
+              <p className="truncate text-[11px] text-snow/50">{RECORDS[record].credit}</p>
+            </div>
+            <button type="button" className="cv-icon-btn cv-focus shrink-0 !h-10 !w-10" aria-label="Next record" onClick={() => audio.playRecord(record + 1)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M6 5l9 7-9 7z" />
+                <path d="M18 5v14" />
+              </svg>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <AnimatePresence>
         {toast && (
           <motion.p
             key={toast}
-            className="pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto w-fit max-w-[90%] rounded-full bg-black/45 px-5 py-2.5 text-center font-serif text-lg italic text-snow/90 backdrop-blur"
+            className="pointer-events-none absolute inset-x-0 bottom-24 z-10 mx-auto max-sm:bottom-[8.75rem] w-fit max-w-[90%] rounded-full bg-black/45 px-5 py-2.5 text-center font-serif text-lg italic text-snow/90 backdrop-blur"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}

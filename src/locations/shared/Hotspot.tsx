@@ -1,14 +1,14 @@
-import { useState, type ReactNode } from 'react'
-import { Html } from '@react-three/drei'
+import { useEffect, useRef, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { audio } from '../../audio/AudioEngine'
+import { labelActions, useLabel, useLabels } from '../../scene/labels'
 
 const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })
 
 /**
- * An invisible interactive volume inside an interior, with a floating label on hover.
- * The label also shows permanently (dimmed) when `always` is set, so touch users can find it.
+ * An invisible interactive volume inside an interior, with a floating label
+ * (always shown, so touch users can find it; it brightens on hover).
  */
 export function Hotspot({
   position,
@@ -27,19 +27,37 @@ export function Hotspot({
   labelOffset?: number
   children?: ReactNode
 }) {
-  const [hover, setHover] = useState(false)
+  const id = `hotspot:${label}`
+  useLabel({
+    id,
+    scope: 'interior',
+    position: [position[0], position[1] + size[1] / 2 + labelOffset, position[2]],
+    title: label,
+    hint,
+    always: true,
+  })
+  const hover = (v: boolean) => useLabels.getState().patch(id, { hover: v })
+  // keep the latest handler reachable from the DOM label / touch bar
+  const select = useRef(onSelect)
+  select.current = onSelect
+  useEffect(() => {
+    labelActions.set(id, () => select.current())
+    return () => {
+      labelActions.delete(id)
+    }
+  }, [id])
   return (
     <group position={position}>
       <mesh
         material={hitMat}
         onPointerOver={(e: ThreeEvent<PointerEvent>) => {
           e.stopPropagation()
-          setHover(true)
+          hover(true)
           document.body.style.cursor = 'pointer'
           audio.hover()
         }}
         onPointerOut={() => {
-          setHover(false)
+          hover(false)
           document.body.style.cursor = ''
         }}
         onClick={(e: ThreeEvent<MouseEvent>) => {
@@ -51,15 +69,6 @@ export function Hotspot({
         <boxGeometry args={size} />
       </mesh>
       {children}
-      <Html position={[0, size[1] / 2 + labelOffset, 0]} center zIndexRange={[40, 31]} style={{ pointerEvents: 'none' }}>
-        <div className={`cv-hotspot ${hover ? 'is-hover' : ''}`}>
-          <span className="cv-hotspot-dot" />
-          <span className="cv-hotspot-text">
-            {label}
-            {hint && <em>{hint}</em>}
-          </span>
-        </div>
-      </Html>
     </group>
   )
 }
