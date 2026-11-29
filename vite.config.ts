@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { SEO_PAGES, robotsTxt, sitemapXml } from './seo/pages.ts'
+import { SEO_PAGES, notFoundHtml, robotsTxt, sitemapXml } from './seo/pages.ts'
 
 /**
  * Search-engine plumbing. Set SITE_URL (e.g. https://christmasville.com) in the
@@ -53,6 +53,7 @@ function seo(site: string, gaId: string): Plugin {
     generateBundle() {
       for (const p of SEO_PAGES) this.emitFile({ type: 'asset', fileName: `${p.slug}/index.html`, source: p.html(site, gaId) })
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robotsTxt(site) })
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml() })
       if (site) this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemapXml(site) })
       else this.warn('SITE_URL is not set: canonical links, og:url and sitemap.xml were left out. Set it to your domain before deploying.')
     },

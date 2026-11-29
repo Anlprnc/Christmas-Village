@@ -348,3 +348,30 @@ export function robotsTxt(site: string) {
 Allow: /
 ${site ? `\nSitemap: ${site}/sitemap.xml\n` : ''}`
 }
+
+/** A real "not found" page, so unknown addresses return 404 instead of the homepage. */
+export function notFoundHtml() {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lost in the snow · Christmasville</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Manrope:wght@400;600&display=swap" rel="stylesheet" />
+<style>${CSS}
+.lost{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}</style>
+</head>
+<body>
+<main class="lost">
+  <p class="kicker">404</p>
+  <h1>Lost in the snow</h1>
+  <p class="lead">This lane doesn't lead anywhere. The lamps are still lit back in the square.</p>
+  <p class="cta-wrap"><a class="cta" href="/">Back to the village</a></p>
+</main>
+</body>
+</html>`
+}
